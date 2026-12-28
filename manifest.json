@@ -1,0 +1,9 @@
+{
+  "name": "Priests Quorum",
+  "short_name": "Priests",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f2",
+  "theme_color": "#173f35",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}
