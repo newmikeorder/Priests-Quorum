@@ -108,6 +108,14 @@ select{width:100%;max-width:340px;min-height:46px;padding:0 12px;border:1px soli
 .mine .list{margin-top:10px}
 .goal{background:var(--tint);border-color:transparent}
 .top{margin-bottom:20px}
+.topic{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;padding-top:8px;padding-bottom:8px}
+.topic .date{margin:0}
+.topic a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
+.topic .note{flex-basis:100%;margin:0 0 8px}
+.banner{margin:-6px 0 20px}
+.month + .month{margin-top:30px}
+.month .goal{margin-bottom:14px}
+.month-name{font-size:1.12rem;margin-bottom:10px}
 .more{display:flex;flex-wrap:wrap;gap:0 22px;margin-bottom:-10px}
 .more a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 .list{list-style:none;margin:0;padding:0}
@@ -128,7 +136,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var
   .tools{flex:none}
   .tools button{padding:0 12px;font-size:.94rem}
   .wide{display:inline}
-  .top{align-items:stretch}
+  .top{align-items:stretch;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
   h1{font-size:1.7rem}
   main.wrap{padding-top:28px}
   footer{padding-bottom:32px}
@@ -317,11 +325,38 @@ const activityCard = a => `<article class="card">${heading(a)}
   ${a.notes ? `<p class="note">${esc(a.notes)}</p>` : ""}
   ${actions(btn(a.signUpLink, "Sign up", true) + (isPast(a) ? "" : btn(calendarLink(a), "Add to Google Calendar")) + remind(a, a.activity || "Quorum activity", activityFacts(a)))}</article>`;
 
-function schedule(title, rows, card) {
+// Matches a date to its row on the Months tab, which is typed like "January 2027".
+function monthTopic(months, date) {
+  const d = toDate(date);
+  if (!d) return null;
+  const name = d.toLocaleDateString("en-US", { month: "short" }).toLowerCase();
+  return months.find(m => {
+    const x = /^\s*([a-z]{3})[a-z.]*\s+(\d{4})/i.exec(m.month || "");
+    return x && x[1].toLowerCase() === name && +x[2] === d.getFullYear();
+  }) || null;
+}
+const topicCard = m => `<div class="card goal topic"><p class="date">${esc(m.month)}</p><h3>${esc(m.topic)}</h3>
+  ${textLink(m.topicLink, "Read the topic")}${m.notes ? `<p class="note">${esc(m.notes)}</p>` : ""}</div>`;
+
+// Puts each month's topic above that month's Sundays.
+function byMonth(rows, months, card) {
+  const groups = new Map();
+  rows.forEach(r => {
+    const m = monthTopic(months, r.date);
+    const d = toDate(r.date);
+    const key = d ? d.toLocaleDateString("en-US", { month: "long", year: "numeric" }) : "Date to be decided";
+    if (!groups.has(key)) groups.set(key, { m, rows: [] });
+    groups.get(key).rows.push(r);
+  });
+  return [...groups].map(([key, x]) => `<div class="month">${x.m ? topicCard(x.m) : `<h3 class="month-name">${esc(key)}</h3>`}
+    <div class="grid">${x.rows.map(card).join("")}</div></div>`).join("");
+}
+
+function schedule(title, rows, card, months = []) {
   const next = rows.filter(r => !isPast(r)).sort(byDate);
   const past = rows.filter(isPast).sort(byDate).reverse();
   return `<h2>${title}</h2>` +
-    (next.length ? `<div class="grid">${next.map(card).join("")}</div>` : `<p class="note">Nothing is scheduled yet.</p>`) +
+    (next.length ? (months.length ? byMonth(next, months, card) : `<div class="grid">${next.map(card).join("")}</div>`) : `<p class="note">Nothing is scheduled yet.</p>`) +
     (past.length ? `<details><summary>Earlier (${past.length})</summary><div class="grid">${past.map(card).join("")}</div></details>` : "");
 }
 
@@ -368,6 +403,7 @@ document.addEventListener("click", async e => {
 function render(data) {
   current = data;
   const s = data.settings || {}, sundays = data.sundays || [], activities = data.activities || [];
+  const months = (data.months || []).filter(m => m.topic);
   const people = data.quorum || [], links = data.links || [];
   const title = s["Page title"] || "Priests Quorum";
   $("title").textContent = document.title = title;
@@ -376,11 +412,13 @@ function render(data) {
 
   const nextS = sundays.filter(r => !isPast(r)).sort(byDate)[0];
   const nextA = activities.filter(r => !isPast(r)).sort(byDate)[0];
+  const topic = monthTopic(months, nextS && nextS.date);
   $("home").innerHTML =
     `<div class="grid top">` + (s["Youth theme"] ? `<div class="card goal"><p class="date">${esc(s["Youth theme year"])} Youth Theme</p><h3>${esc(s["Youth theme"])}</h3>
       ${s["Youth theme scripture"] ? `<p class="note">${esc(s["Youth theme scripture"])}</p>` : ""}
       <p class="more">${textLink(s["Youth theme link"], "About the theme")}${textLink(s["Youth theme songs link"], "Listen to the songs")}</p></div>` : "") +
     (s["Goal"] ? `<div class="card goal"><p class="date">Quorum goal</p><h3>${esc(s["Goal"])}</h3>${s["Goal details"] ? `<p class="note">${esc(s["Goal details"])}</p>` : ""}</div>` : "") + `</div>` +
+    (topic ? `<div class="banner">${topicCard(topic)}</div>` : "") +
     `<div class="grid"><div><h2>Next Sunday</h2>${nextS ? sundayCard(nextS) : `<p class="note">Nothing is scheduled yet.</p>`}</div>
      <div><h2>Next activity</h2>${nextA ? activityCard(nextA) : `<p class="note">Nothing is scheduled yet.</p>`}</div></div>` +
     `<div class="card mine"><h2>What do I have coming up?</h2><label for="me">Pick your name</label>
@@ -389,7 +427,7 @@ function render(data) {
     actions(btn(s["Group chat link"], "Open group chat", true) + btn(s["Photos link"], "Photos"));
   renderMine();
 
-  $("sundays").innerHTML = schedule("Sunday lessons and sacrament", sundays, sundayCard);
+  $("sundays").innerHTML = schedule("Sunday lessons and sacrament", sundays, sundayCard, months);
   $("activities").innerHTML = schedule("Activities", activities, activityCard);
 
   const list = (name, rows) => rows.length ? `<div class="card"><h2>${name}</h2><ul class="list">${rows.map(p =>
