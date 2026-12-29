@@ -106,7 +106,10 @@ dd{font-weight:600}
 .mine label{display:block;color:var(--soft);margin-bottom:6px}
 select{width:100%;max-width:340px;min-height:46px;padding:0 12px;border:1px solid var(--soft);border-radius:9px;background:var(--bg);color:var(--ink);font:inherit}
 .mine .list{margin-top:10px}
-.goal{background:var(--tint);border-color:transparent;margin-bottom:14px}
+.goal{background:var(--tint);border-color:transparent}
+.top{margin-bottom:20px}
+.more{display:flex;flex-wrap:wrap;gap:0 22px;margin-bottom:-10px}
+.more a{display:inline-flex;align-items:center;min-height:44px;font-weight:600}
 .list{list-style:none;margin:0;padding:0}
 .list li{display:flex;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid var(--line)}
 .list li:last-child{border:0;padding-bottom:0}
@@ -125,6 +128,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var
   .tools{flex:none}
   .tools button{padding:0 12px;font-size:.94rem}
   .wide{display:inline}
+  .top{align-items:stretch}
   h1{font-size:1.7rem}
   main.wrap{padding-top:28px}
   footer{padding-bottom:32px}
@@ -286,6 +290,7 @@ function calendarLink(a) {
 
 const btn = (url, text, main) => isLink(url)
   ? `<a class="btn${main ? " main" : ""}" href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>` : "";
+const textLink = (url, text) => isLink(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener">${text}</a>` : "";
 const facts = pairs => {
   const rows = pairs.filter(p => p[1]).map(p => `<dt>${p[0]}</dt><dd>${esc(p[1])}</dd>`).join("");
   return rows ? `<dl>${rows}</dl>` : "";
@@ -372,7 +377,10 @@ function render(data) {
   const nextS = sundays.filter(r => !isPast(r)).sort(byDate)[0];
   const nextA = activities.filter(r => !isPast(r)).sort(byDate)[0];
   $("home").innerHTML =
-    (s["Goal"] ? `<div class="card goal"><p class="date">Quorum goal</p><h3>${esc(s["Goal"])}</h3>${s["Goal details"] ? `<p class="note">${esc(s["Goal details"])}</p>` : ""}</div>` : "") +
+    `<div class="grid top">` + (s["Youth theme"] ? `<div class="card goal"><p class="date">${esc(s["Youth theme year"])} Youth Theme</p><h3>${esc(s["Youth theme"])}</h3>
+      ${s["Youth theme scripture"] ? `<p class="note">${esc(s["Youth theme scripture"])}</p>` : ""}
+      <p class="more">${textLink(s["Youth theme link"], "About the theme")}${textLink(s["Youth theme songs link"], "Listen to the songs")}</p></div>` : "") +
+    (s["Goal"] ? `<div class="card goal"><p class="date">Quorum goal</p><h3>${esc(s["Goal"])}</h3>${s["Goal details"] ? `<p class="note">${esc(s["Goal details"])}</p>` : ""}</div>` : "") + `</div>` +
     `<div class="grid"><div><h2>Next Sunday</h2>${nextS ? sundayCard(nextS) : `<p class="note">Nothing is scheduled yet.</p>`}</div>
      <div><h2>Next activity</h2>${nextA ? activityCard(nextA) : `<p class="note">Nothing is scheduled yet.</p>`}</div></div>` +
     `<div class="card mine"><h2>What do I have coming up?</h2><label for="me">Pick your name</label>
