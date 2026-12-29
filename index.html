@@ -57,13 +57,16 @@ header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding-top
 h1{font-size:1.4rem;line-height:1.2}
 #status{color:#c9dcd4;font-size:.9rem;margin-top:2px}
 
-.tools{display:flex;flex:1 0 100%;gap:8px}
-.tools button{flex:1}
-.tools button{min-height:44px;padding:0 10px;white-space:nowrap;border:1px solid rgba(255,255,255,.5);border-radius:9px;background:none;color:#fff;font-family:inherit;font-size:.94rem;font-weight:600;cursor:pointer}
+.tools{display:flex;flex-wrap:wrap;flex:1 0 100%;gap:8px}
+.tools button{flex:1 0 auto}
+.wide{display:none}
+.tools button{min-height:44px;padding:0 6px;white-space:nowrap;border:1px solid rgba(255,255,255,.5);border-radius:9px;background:none;color:#fff;font-family:inherit;font-size:.88rem;font-weight:600;cursor:pointer}
 dialog{width:min(400px,calc(100vw - 32px));border:1px solid var(--line);border-radius:14px;padding:20px;background:var(--card);color:var(--ink)}
 dialog::backdrop{background:rgba(0,0,0,.55)}
 .words{width:min(560px,calc(100vw - 32px))}
 .words h2{margin-bottom:2px;outline:0}
+.words h3{margin-top:16px}
+.words h3 + p{margin-top:4px}
 .words p{margin-top:10px;line-height:1.42}
 .words .btn{margin-top:14px}
 fieldset{border:0;margin:0 0 18px;padding:0}
@@ -120,6 +123,8 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var
   nav button[aria-current]{border-bottom-color:var(--accent)}
   .grid{grid-template-columns:1fr 1fr;align-items:start}
   .tools{flex:none}
+  .tools button{padding:0 12px;font-size:.94rem}
+  .wide{display:inline}
   h1{font-size:1.7rem}
   main.wrap{padding-top:28px}
   footer{padding-bottom:32px}
@@ -135,7 +140,7 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var
   <h1 id="title">Priests Quorum</h1>
   <p id="status" role="status">Loading the schedule...</p>
   </div>
-  <div class="tools"><button id="theme">YM Theme</button><button id="dc4">D&amp;C 4</button><button id="colors">Colors</button></div>
+  <div class="tools"><button id="theme">YM Theme</button><button id="dc4">D&amp;C 4</button><button id="prayers">Sacrament<span class="wide"> Prayers</span></button><button id="colors">Colors</button></div>
 </div></header>
 
 <nav aria-label="Sections"><div class="wrap">
@@ -180,6 +185,17 @@ summary{cursor:pointer;min-height:44px;display:flex;align-items:center;color:var
 
 <dialog id="crest" aria-label="Quorum logo">
   <img src="logo.png" alt="Fox Pointe Ward Priests Quorum logo: a fox on a shield" width="1000" height="1000">
+  <form method="dialog"><button class="btn main">Close</button></form>
+</dialog>
+
+<dialog id="prayer-words" class="words" aria-labelledby="prayer-title">
+  <h2 id="prayer-title" tabindex="-1" autofocus>Sacrament Prayers</h2>
+  <h3>Bread</h3>
+  <p>O God, the Eternal Father, we ask thee in the name of thy Son, Jesus Christ, to bless and sanctify this bread to the souls of all those who partake of it, that they may eat in remembrance of the body of thy Son, and witness unto thee, O God, the Eternal Father, that they are willing to take upon them the name of thy Son, and always remember him and keep his commandments which he has given them; that they may always have his Spirit to be with them. Amen.</p>
+  <h3>Water</h3>
+  <p>O God, the Eternal Father, we ask thee in the name of thy Son, Jesus Christ, to bless and sanctify this <strong>water</strong> to the souls of all those who drink of it, that they may do it in remembrance of the blood of thy Son, which was shed for them; that they may witness unto thee, O God, the Eternal Father, that they do always remember him, that they may have his Spirit to be with them. Amen.</p>
+  <p class="note">Verse 79 says “wine.” The <a href="https://www.churchofjesuschrist.org/study/manual/general-handbook/18-priesthood-ordinances-and-blessings?lang=eng" target="_blank" rel="noopener">General Handbook, chapter 18</a>, says to use the word “water” instead.</p>
+  <p class="note"><a href="https://www.churchofjesuschrist.org/study/scriptures/dc-testament/dc/20?lang=eng&amp;id=p77-p79#p77" target="_blank" rel="noopener">Read Doctrine and Covenants 20:77, 79 on the Church website</a></p>
   <form method="dialog"><button class="btn main">Close</button></form>
 </dialog>
 
@@ -385,6 +401,7 @@ document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e =
 $("theme").addEventListener("click", () => $("words").showModal());
 $("dc4").addEventListener("click", () => $("verses").showModal());
 $("fox").addEventListener("click", () => $("crest").showModal());
+$("prayers").addEventListener("click", () => $("prayer-words").showModal());
 $("colors").addEventListener("click", () => {
   document.querySelectorAll("#look input").forEach(i => i.checked = look[i.name] === i.value);
   $("look").showModal();
